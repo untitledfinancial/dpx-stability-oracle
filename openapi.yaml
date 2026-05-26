@@ -1,0 +1,375 @@
+openapi: "3.1.0"
+info:
+  title: DPX Stability Oracle API
+  version: "9.0"
+  description: |
+    10+ layer AI intelligence oracle for macro/climate/ESG signals.
+    Deployed on Cloudflare Workers. Powers the DPX settlement rail.
+    Pay-per-call intelligence endpoints via x402 (USDC on Base mainnet).
+  contact:
+    name: Untitled_ LuxPerpetua Technologies, Inc.
+    url: https://untitledfinancial.com
+    email: case@untitledfinancial.com
+  license:
+    name: BSD-3-Clause
+    url: https://opensource.org/licenses/BSD-3-Clause
+
+servers:
+  - url: https://stability.untitledfinancial.com
+    description: Stability Oracle (live)
+  - url: https://intelligence.untitledfinancial.com
+    description: Intelligence API (pay-per-call via x402)
+
+paths:
+  /oracle:
+    get:
+      summary: Full oracle output
+      description: Returns all 10+ tier scores, active alerts, chaos regime flag, basket recommendations, and AI synthesis layer briefing.
+      responses:
+        "200":
+          description: Oracle output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OracleOutput"
+
+  /reliability:
+    get:
+      summary: Oracle stability gate
+      description: Returns STABLE / CAUTION / UNSTABLE. Run before every settlement.
+      responses:
+        "200":
+          description: Reliability status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReliabilityStatus"
+
+  /rates/{currency}:
+    get:
+      summary: Live FX rate
+      description: DPX-adjusted rate for a currency pair against USD.
+      parameters:
+        - name: currency
+          in: path
+          required: true
+          schema:
+            type: string
+            example: EUR
+      responses:
+        "200":
+          description: FX rate with basket composition
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FXRate"
+
+  /quote:
+    get:
+      summary: Settlement fee estimate
+      description: Binding fee estimate based on amount, FX exposure, and ESG score.
+      parameters:
+        - name: amountUsd
+          in: query
+          required: true
+          schema:
+            type: number
+            example: 1000000
+        - name: hasFx
+          in: query
+          schema:
+            type: boolean
+            default: false
+        - name: esgScore
+          in: query
+          schema:
+            type: number
+            minimum: 0
+            maximum: 100
+            example: 75
+      responses:
+        "200":
+          description: Fee breakdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeeQuote"
+
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Service health
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  lastUpdate:
+                    type: integer
+                  signalSources:
+                    type: integer
+
+  /intelligence/macro-stress:
+    get:
+      summary: Macro stress intelligence
+      description: |
+        Credit regime classification. IG/HY OAS spreads, TED, VIX, C&I lending tightening.
+        2–6 week lead signals for FX and commodity moves.
+        Requires $0.15 USDC via x402 on Base mainnet (chainId 8453).
+      security:
+        - x402: []
+      responses:
+        "200":
+          description: Macro stress data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MacroStress"
+        "402":
+          description: Payment required — x402 payment challenge
+
+  /intelligence/climate:
+    get:
+      summary: Climate intelligence
+      description: |
+        Precipitation anomalies across 10 agricultural zones vs 1972–74 baseline.
+        Commodity exposure, food inflation signals, basket currency implications.
+        Requires $0.25 USDC via x402.
+      security:
+        - x402: []
+      responses:
+        "200":
+          description: Climate data
+        "402":
+          description: Payment required
+
+  /intelligence/climate-pulse:
+    get:
+      summary: Real-time climate pulse
+      description: |
+        Active weather extremes, drought indices, flood risk by region.
+        Shorter-horizon signal than /climate.
+        Requires $0.25 USDC via x402.
+      security:
+        - x402: []
+      responses:
+        "200":
+          description: Climate pulse data
+        "402":
+          description: Payment required
+
+  /intelligence/supply-chain:
+    get:
+      summary: Supply chain intelligence
+      description: |
+        Lane bottleneck scoring. NY Fed GSCPI + live Rhine/Mississippi/Panama/Great Lakes water levels.
+        Goods inflation lead signal.
+        Requires $0.25 USDC via x402.
+      security:
+        - x402: []
+      responses:
+        "200":
+          description: Supply chain data
+        "402":
+          description: Payment required
+
+  /intelligence/energy-transition:
+    get:
+      summary: Energy transition intelligence
+      description: |
+        Renewable share, grid carbon intensity, fossil demand curve.
+        Structural energy price context.
+        Requires $0.25 USDC via x402.
+      security:
+        - x402: []
+      responses:
+        "200":
+          description: Energy transition data
+        "402":
+          description: Payment required
+
+  /intelligence/esg/{address}:
+    get:
+      summary: Entity ESG score
+      description: |
+        Entity-level ESG score from GLEIF + SEC EDGAR + EPA ECHO + OSHA.
+        Counterparty due diligence.
+        Requires $0.25 USDC via x402.
+      parameters:
+        - name: address
+          in: path
+          required: true
+          description: Wallet address or entity identifier
+          schema:
+            type: string
+      security:
+        - x402: []
+      responses:
+        "200":
+          description: ESG score
+        "402":
+          description: Payment required
+
+  /intelligence/earth-systems:
+    get:
+      summary: Earth systems intelligence
+      description: |
+        Planetary health dashboard (Earth Health Index 0–100).
+        CO₂/CH₄/temp/sea ice vs pre-industrial. Proximity to 9 climate tipping points.
+        Requires $0.50 USDC via x402.
+      security:
+        - x402: []
+      responses:
+        "200":
+          description: Earth systems data
+        "402":
+          description: Payment required
+
+  /intelligence/instability:
+    get:
+      summary: Composite instability signal
+      description: |
+        Cross-tier regime detection when macro + geopolitical + climate signals compound into systemic risk.
+        Requires $0.50 USDC via x402.
+      security:
+        - x402: []
+      responses:
+        "200":
+          description: Instability data
+        "402":
+          description: Payment required
+
+  /intelligence/cascade:
+    get:
+      summary: Cascade risk model
+      description: |
+        Full cascade risk model. Traces how shocks propagate across tiers, identifies amplification loops,
+        generates forward scenario tree.
+        Requires $0.75 USDC via x402.
+      security:
+        - x402: []
+      responses:
+        "200":
+          description: Cascade model output
+        "402":
+          description: Payment required
+
+components:
+  securitySchemes:
+    x402:
+      type: apiKey
+      in: header
+      name: X-Payment
+      description: x402 micropayment — USDC on Base mainnet (chainId 8453). See https://x402.org
+
+  schemas:
+    OracleOutput:
+      type: object
+      properties:
+        stabilityScore:
+          type: number
+          minimum: 0
+          maximum: 100
+          example: 81
+        regime:
+          type: string
+          enum: [STABLE, CAUTION, UNSTABLE]
+        chaosFlag:
+          type: boolean
+        alerts:
+          type: array
+          items:
+            type: object
+            properties:
+              severity:
+                type: string
+                enum: [HIGH, MEDIUM, LOW]
+              signal:
+                type: string
+              description:
+                type: string
+        tiers:
+          type: object
+          additionalProperties:
+            type: number
+        aiBriefing:
+          type: string
+        updatedAt:
+          type: integer
+
+    ReliabilityStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [STABLE, CAUTION, UNSTABLE]
+        score:
+          type: number
+        updatedAt:
+          type: integer
+
+    FXRate:
+      type: object
+      properties:
+        currency:
+          type: string
+        rate:
+          type: string
+        basket:
+          type: object
+          additionalProperties:
+            type: number
+        stabilityScore:
+          type: number
+        updatedAt:
+          type: integer
+
+    FeeQuote:
+      type: object
+      properties:
+        amountUsd:
+          type: number
+        coreFee:
+          type: number
+          description: Core settlement fee (1.50%)
+        fxFee:
+          type: number
+          description: FX conversion fee (+0.40% if hasFx)
+        esgFee:
+          type: number
+          description: ESG-adjusted fee (0–0.50%)
+        totalFeePct:
+          type: number
+          description: All-in fee percentage (~2.035% typical)
+        totalFeeUsd:
+          type: number
+        regime:
+          type: string
+          enum: [STABLE, CAUTION, UNSTABLE]
+
+    MacroStress:
+      type: object
+      properties:
+        stressIndex:
+          type: number
+          minimum: 0
+          maximum: 100
+        regime:
+          type: string
+          enum: [EARLY_CYCLE, MID_CYCLE, LATE_CYCLE, RECESSION]
+        leadSignals:
+          type: object
+          properties:
+            fxImplication:
+              type: string
+            commodityImplication:
+              type: string
+            creditSpread:
+              type: number
+        updatedAt:
+          type: integer
