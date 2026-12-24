@@ -12,7 +12,7 @@
 
 ## What it is
 
-The DPX Stability Oracle is a 10+ layer self-adjusting intelligence system that monitors global economic signals and predicts currency movements before they impact settlements. It is the signal backbone of the [DPX settlement rail](https://github.com/untitledfinancial/dpx-mcp).
+The DPX Stability Oracle is an 11-layer self-adjusting intelligence system that monitors global economic signals and predicts currency movements before they impact settlements. It is the signal backbone of the [DPX settlement rail](https://github.com/untitledfinancial/dpx-mcp).
 
 ```
 Traditional systems:  Price drops → React → Emergency intervention → Maybe recovery
@@ -33,14 +33,14 @@ Two roles in the DPX system:
 | **Stability Oracle** | `stability.untitledfinancial.com` | FX rates · peg defense · AI briefings |
 | [ESG Oracle](https://github.com/untitledfinancial/dpx-esg-oracle) | `esg.untitledfinancial.com` | ESG scores → settlement fees |
 | [Compliance Oracle](https://github.com/untitledfinancial/dpx-compliance-public) | `compliance.untitledfinancial.com` | VoP · FATF R16 · AML |
-| [DPX MCP Server](https://github.com/untitledfinancial/dpx-mcp) | `mcp.untitledfinancial.com` | 83 MCP tools for AI agents |
+| [DPX MCP Server](https://github.com/untitledfinancial/dpx-mcp) | `mcp.untitledfinancial.com` | 113 MCP tools for AI agents |
 | Intelligence API | `intelligence.untitledfinancial.com` | Pay-per-call data endpoints |
 
 ---
 
 ## Oracle layers (v9.0)
 
-The oracle synthesizes 32+ real-time signals across 10 layers. Tier weights are self-calibrating — the system adjusts its own signal weights based on prediction accuracy over time.
+The oracle synthesizes 32+ real-time signals across 11 layers, followed by synthesis stages and an AI reasoning pass. Tier weights are self-calibrating — the system adjusts its own signal weights based on prediction accuracy over time.
 
 | Layer | Category |
 |-------|----------|
@@ -49,11 +49,12 @@ The oracle synthesizes 32+ real-time signals across 10 layers. Tier weights are 
 | 2 | Macroeconomic |
 | 3 | Currency & FX |
 | 4 | Basket Verification |
-| 5 | Bond Yields |
-| 6 | Infrastructure + Conflict |
-| 7 | Cross-Body Integration |
-| 8 | USD Structural Health |
-| 9 | AI Synthesis |
+| 5 | Infrastructure Weak Spots |
+| 6 | War & Conflict |
+| 7 | Bond Yields + Yield Curve |
+| 8 | Geopolitical Risk |
+| 9 | Capital Flows |
+| 10 | USD Structural Health |
 
 ---
 
@@ -113,7 +114,7 @@ Returns scaled integers (no floats) suitable for on-chain use.
 
 ### `GET /oracle` — Full oracle output
 
-Returns all 10+ tier scores, active alerts, chaos regime flag, basket recommendations, and AI synthesis layer briefing.
+Returns all 11 layer scores, active alerts, chaos regime flag, basket recommendations, and AI synthesis layer briefing.
 
 ```bash
 curl https://stability.untitledfinancial.com/oracle
